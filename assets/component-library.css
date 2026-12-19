@@ -9,6 +9,17 @@
  * Theme with custom properties, for example:
  *   :root { --cl-gap: 1.5rem; --cl-radius: 0; --cl-accent: #0b6e4f; }
  */
+:where(.cl-root) {
+    --cl-gap: 1.25rem;
+    --cl-radius: 0.5rem;
+    --cl-border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    --cl-muted: color-mix(in srgb, currentColor 70%, transparent);
+    --cl-surface: color-mix(in srgb, currentColor 4%, transparent);
+    --cl-accent: LinkText;
+    --cl-on-accent: Canvas;
+    --cl-scroll-offset: 5rem;
+}
+
 :where(.cl-tiles, .cl-listing-cards, .cl-cta-rows, .cl-quick-actions, .cl-footer, .cl-author, .cl-embeds, .cl-map-page, .cl-hero-actions, .cl-page-heading, .cl-job, .cl-jobs, .cl-tour, .cl-modular, .cl-section) {
     --_gap: var(--cl-gap, 1.25rem);
     --_radius: var(--cl-radius, 0.5rem);
@@ -50,20 +61,20 @@
 .cl-header-image__img { display: block; width: 100%; height: auto; }
 
 /* Tiles: a 12-column grid; phones always single column ---------------------- */
-.cl-tiles {
+.cl-tiles:not(.columns) {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--_gap);
     margin-block: var(--_gap);
 }
-.cl-tiles__item { grid-column: span 12; display: flex; }
+.cl-tiles:not(.columns) > .cl-tiles__item { grid-column: span 12; display: flex; }
 @media (min-width: 48em) {
-    .cl-tiles__item--quarter { grid-column: span 3; }
-    .cl-tiles__item--third { grid-column: span 4; }
-    .cl-tiles__item--half { grid-column: span 6; }
-    .cl-tiles__item--two-thirds { grid-column: span 8; }
-    .cl-tiles__item--three-quarters { grid-column: span 9; }
-    .cl-tiles__item--full { grid-column: span 12; }
+    .cl-tiles:not(.columns) > .cl-tiles__item--quarter { grid-column: span 3; }
+    .cl-tiles:not(.columns) > .cl-tiles__item--third { grid-column: span 4; }
+    .cl-tiles:not(.columns) > .cl-tiles__item--half { grid-column: span 6; }
+    .cl-tiles:not(.columns) > .cl-tiles__item--two-thirds { grid-column: span 8; }
+    .cl-tiles:not(.columns) > .cl-tiles__item--three-quarters { grid-column: span 9; }
+    .cl-tiles:not(.columns) > .cl-tiles__item--full { grid-column: span 12; }
 }
 .cl-tiles__topline { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-size: 0.8125em; }
 .cl-tiles__badge { font-weight: 700; }

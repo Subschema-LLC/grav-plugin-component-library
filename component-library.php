@@ -86,7 +86,8 @@ class ComponentLibraryPlugin extends Plugin
         $themeChoice = $this->config->get('theme.component_library.load_css');
         $load = $themeChoice !== null ? (bool) $themeChoice : (bool) $this->config->get('plugins.component-library.load_css', true);
         if ($load) {
-            $this->grav['assets']->addCss('plugin://component-library/assets/component-library.css', ['priority' => 5]);
+            // Priority 15 loads before default theme stylesheets (priority 10) so theme classes override cl-* defaults.
+            $this->grav['assets']->addCss('plugin://component-library/assets/component-library.css', ['priority' => 15]);
         }
     }
 
