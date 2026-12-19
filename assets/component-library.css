@@ -9,7 +9,7 @@
  * Theme with custom properties, for example:
  *   :root { --cl-gap: 1.5rem; --cl-radius: 0; --cl-accent: #0b6e4f; }
  */
-:where(:root) {
+:where(.cl-root) {
     --cl-gap: 1.25rem;
     --cl-radius: 0.5rem;
     --cl-border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
