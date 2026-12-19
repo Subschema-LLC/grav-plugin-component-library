@@ -23,12 +23,26 @@
     Trusted HTML by design: these fields come from theme settings, which only
     administrators can edit, and vendor snippets must run unmodified.
 #}
-{% set enabled = page.header.head_scripts is not defined or page.header.head_scripts %}
+{% set enabled = page.header.head_scripts is not defined or (page.header.head_scripts is not iterable and page.header.head_scripts) or (page.header.head_scripts is iterable and page.header.head_scripts|length > 0) %}
 {% if enabled %}
     {# grav.config, not theme_var(): theme_var() lets page front matter override
        the value, which would let anyone who can edit a page inject scripts. #}
     {% set code = (slot|default('head')) == 'body_end' ? grav.config.get('theme.body_end_scripts') : grav.config.get('theme.tracking_tags') %}
-    {% if code is not empty %}
+    {% if code is iterable %}
+        {% for item in code %}
+            {% if item is iterable %}
+                {% set chunk = item.script|default(item.html|default(item.code|default(item.content|default(item.value|default(''))))) %}
+                {% set src_url = item.src|default(item.url|default(item.file|default(''))) %}
+                {% if chunk is not iterable and chunk|default('') is not empty %}
+                    {{ chunk|raw }}
+                {% elseif src_url is not iterable and src_url|default('') is not empty %}
+                    <script src="{{ src_url|e('html_attr') }}"></script>
+                {% endif %}
+            {% elseif item|default('') is not empty %}
+                {{ item|raw }}
+            {% endif %}
+        {% endfor %}
+    {% elseif code is not empty %}
         {{ code|raw }}
     {% endif %}
 {% endif %}

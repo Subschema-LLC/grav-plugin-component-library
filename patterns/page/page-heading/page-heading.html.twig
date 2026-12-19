@@ -10,10 +10,10 @@
     the byline. Slots for `classes`: root, title, subtitle, byline.
 #}
 {% import 'patterns/_shared/macros.html.twig' as cl %}
-{% set c = { root: '', title: '', subtitle: '', byline: '' }|merge(classes|default({})) %}
-{% set heading = page.header.page_name|default(page.title) %}
-{% set subtitle = page.header.page_name_subtitle|default('') %}
-{% set byline = page.header.page_byline|default('') %}
+{% set c = { root: '', title: '', subtitle: '', byline: '' }|merge(classes is defined and classes is iterable ? classes : {}) %}
+{% set heading = (page.header.page_name is defined and page.header.page_name is not iterable and page.header.page_name is not empty) ? page.header.page_name : page.title %}
+{% set subtitle = (page.header.page_name_subtitle is defined and page.header.page_name_subtitle is not iterable) ? page.header.page_name_subtitle|default('') : '' %}
+{% set byline = (page.header.page_byline is defined and page.header.page_byline is not iterable) ? page.header.page_byline|default('') : '' %}
 {% set stag = subtitle_tag|default('p') in ['p', 'h2', 'div'] ? subtitle_tag|default('p') : 'p' %}
 
 <hgroup class="{{ cl.cls('cl-page-heading', c.root) }}">

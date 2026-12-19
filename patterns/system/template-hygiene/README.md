@@ -1,7 +1,7 @@
 <!-- Generated from pattern.yaml by `bin/plugin component-library catalog`. Edit pattern.yaml, not this file. -->
 # Twig template hygiene for Grav 2
 
-`system/template-hygiene` · v1.0.0 · stable · Grav 1.7, 2.0 (tested on 2.2.11, 1.7.53)
+`system/template-hygiene` · v1.1.0 · stable · Grav 1.7, 2.0 (tested on 2.2.11, 1.7.53)
 
 The template rules every pattern here follows, checkable on any theme with `bin/plugin component-library lint <path>`.
 
@@ -37,6 +37,7 @@ bin/plugin component-library lint user/themes/mytheme
 | Templates used Twig 1/2 syntax removed in Twig 3, such as {% filter %}, {% spaceless %} or "for ... if", and only worked with twig3_compat on. | {% apply %}, the spaceless filter, and an {% if %} inside the loop; test with twig3_compat: false. (lint rule twig1-syntax) | Grav 2 migration |
 | Structured-data image URLs were built with page.media[file].url(true), expecting an absolute URL; media url()'s argument means "reset", so the JSON-LD carried relative paths. | url(page.media[file].url, true) adds the scheme and host. (lint rule media-url-true) | community-guide theme, Schema.org partial (found while testing this library on Grav 2.2.11) |
 | Adding current_page ('is-active is-selected') to a Bulma .navbar-item.has-dropdown wrapper kept that section's flyout menu permanently open on the section page and all its child pages, so the dropdown could not be closed. | Put is-selected on .navbar-item.has-dropdown and is-active on the inner .navbar-link. (lint rule dropdown-always-open) | Bulma theme navigation partial |
+| Inline &lt;svg viewBox="0 0 24 24"&gt; icons without width and height HTML attributes expanded to 100% of the column width as giant black shapes whenever a cached or delayed stylesheet had not yet applied icon dimensions. | Put explicit fallback width and height attributes on inline &lt;svg&gt; icons. (lint rule unsized-svg) | contact and product page templates when stylesheets were cached without asset timestamps |
 
 ## Verify
 

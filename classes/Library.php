@@ -462,6 +462,17 @@ class Library
             }
         }
 
+        // unsized-svg: inline <svg> with viewBox but no width/height attributes expands to 100% container width if CSS is cached or delayed
+        if (preg_match_all('/<svg\b[^>]*>/is', $code, $mm, PREG_OFFSET_CAPTURE)) {
+            foreach ($mm[0] as [$tag, $pos]) {
+                if (preg_match('/\bviewBox\s*=/i', $tag)
+                    && !preg_match('/\bpreserveAspectRatio\s*=\s*["\']none["\']/i', $tag)
+                    && (!preg_match('/\bwidth\s*=/i', $tag) || !preg_match('/\bheight\s*=/i', $tag))) {
+                    $add($pos, 'unsized-svg', 'warning', 'Inline <svg> with viewBox has no width/height attributes; if stylesheets are cached or delayed, the SVG expands to 100% of its container width.');
+                }
+            }
+        }
+
         usort($issues, fn ($a, $b) => $a['line'] <=> $b['line']);
 
         return $issues;

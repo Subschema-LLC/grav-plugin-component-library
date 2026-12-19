@@ -107,6 +107,8 @@ info_cta_section:
 tiles:
   - { title: Hidden tile image, tile_image: '0', tile_image_file: example-photo.jpg }
   - { title: 'Weather', tile_type: weather }
+page_scripts:
+  - { script: '<script>/*LEGACY-LIST-SCRIPT*/</script>' }
 tracking_tags: '<script>/*PAGE-INJECTED*/</script>'
 footer_embed: '<script>/*PAGE-INJECTED-FOOTER*/</script>'
 ---

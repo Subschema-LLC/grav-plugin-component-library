@@ -62,8 +62,12 @@
     .cl-tiles__item--third { grid-column: span 4; }
     .cl-tiles__item--half { grid-column: span 6; }
     .cl-tiles__item--two-thirds { grid-column: span 8; }
+    .cl-tiles__item--three-quarters { grid-column: span 9; }
     .cl-tiles__item--full { grid-column: span 12; }
 }
+.cl-tiles__topline { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-size: 0.8125em; }
+.cl-tiles__badge { font-weight: 700; }
+.cl-tiles__eyebrow { color: var(--_muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
 .cl-tiles__card {
     position: relative;
     display: flex;

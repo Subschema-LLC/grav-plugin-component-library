@@ -151,6 +151,7 @@ check("/tiles", '<i class="fa-solid fa-water' in t, "bare Admin2 icon gets the f
 check("/tiles", '<i class="fa-brands fa-pagelines' in t and '<i class="fa fa-tree' in t, "icons with a family keep it")
 check("/tiles", "Weather tile for Weather (h2)" in t, "custom tile type rendered by the mapped template")
 check("/tiles", "cl-tiles__media--cover" in t, "cover image fit")
+check("/tiles", "cl-tiles__topline" in t and "cl-tiles__badge" in t and "cl-tiles__eyebrow" in t and "cl-tiles__button--solid" in t, "tile badge, eyebrow and button style")
 
 qa = pages["/quick-actions"]
 check("/quick-actions", count(qa, r'class="cl-quick-actions__item"') == 3, "incomplete shortcut skipped")
@@ -290,6 +291,7 @@ lg = pages["/legacy"]
 check("/legacy", count(lg, r'cl-cta-rows__media') == 1, "legacy image toggle respected, missing media skipped")
 check("/legacy", "Legacy keys &lt;b&gt;&amp;&lt;/b&gt; escaping" in lg, "title escaped")
 check("/legacy", "cl-tiles__media" not in lg, "legacy tile image toggle respected")
+check("/legacy", "/*LEGACY-LIST-SCRIPT*/" in lg, "legacy list page_scripts rendered without array-to-string error")
 lgg = graph(lg) or []
 check("/legacy", lgg and lgg[-1].get("@type") == "AboutPage", "legacy schema_type read")
 check("/legacy", lgg and str(lgg[-1].get("image", "")).startswith("http") and "example-photo.jpg" in str(lgg[-1].get("image")), "preview_image_selected used as the absolute page image")

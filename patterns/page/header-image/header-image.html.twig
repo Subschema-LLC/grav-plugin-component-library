@@ -13,9 +13,10 @@
     Slots for `classes`: root, image.
 #}
 {% import 'patterns/_shared/macros.html.twig' as cl %}
-{% set c = { root: '', image: '' }|merge(classes|default({})) %}
+{% set c = { root: '', image: '' }|merge(classes is defined and classes is iterable ? classes : {}) %}
 {% set show = page.header.header_image is not defined or page.header.header_image in [1, '1', true] %}
-{% set media = show and page.header.header_image_file ? page.media[page.header.header_image_file] : null %}
+{% set img_key = page.header.header_image_file is defined and page.header.header_image_file is iterable ? ((page.header.header_image_file|first).name|default(page.header.header_image_file|keys|first|default(''))) : page.header.header_image_file|default('') %}
+{% set media = show and img_key ? page.media[img_key] : null %}
 
 {% if media %}
     {% set w = widths|default([640, 1920, 320]) %}

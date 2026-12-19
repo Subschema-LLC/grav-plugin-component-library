@@ -4,39 +4,63 @@
     {% include 'patterns/page/tiles/tiles.html.twig' with {
         tiles: page.header.tiles,                               -- the default
         heading_level: 3,                                       -- 2 by default
+        media_position: 'bottom',                               -- 'bottom' (default) or 'top'
         tile_types: { weather: 'partials/weather-tile.html.twig' },
         width_classes: { 'is-half': 'column is-half-tablet' },  -- optional framework classes per width
+        button_styles: { solid: 'button is-primary', outline: 'button is-outlined', link: 'is-underlined' },
         classes: { button: 'button is-primary' }
     } %}
 
     A tile_type other than "content" is rendered by the template named in
     tile_types; that template receives `tile` and `h`. Unknown types fall back
-    to content. Slots for `classes`: root, item, card, heading, body, media, button.
+    to content. Slots for `classes`: root, item, card, topline, badge, eyebrow,
+    heading, body, media, action, button.
 #}
 {% import 'patterns/_shared/macros.html.twig' as cl %}
 {% set tiles = tiles|default(page.header.tiles|default([])) %}
 {% set h = heading_level|default(2) %}
-{% set tile_types = tile_types|default({}) %}
-{% set width_classes = width_classes|default({}) %}
-{% set c = { root: '', item: '', card: '', heading: '', body: '', media: '', button: '' }|merge(classes|default({})) %}
-{% set widths = { 'is-one-quarter': 'quarter', 'is-one-third': 'third', 'is-half': 'half', 'is-two-thirds': 'two-thirds', 'is-full': 'full' } %}
+{% set media_pos = media_position|default('bottom') == 'top' ? 'top' : 'bottom' %}
+{% set tile_types = tile_types is defined and tile_types is iterable ? tile_types : {} %}
+{% set width_classes = width_classes is defined and width_classes is iterable ? width_classes : {} %}
+{% set button_styles = button_styles is defined and button_styles is iterable ? button_styles : {} %}
+{% set c = { root: '', item: '', card: '', topline: '', badge: '', eyebrow: '', heading: '', body: '', media: '', action: '', button: '' }|merge(classes is defined and classes is iterable ? classes : {}) %}
+{% set widths = { 'is-one-quarter': 'quarter', 'is-one-third': 'third', 'is-half': 'half', 'is-two-thirds': 'two-thirds', 'is-three-quarters': 'three-quarters', 'is-full': 'full' } %}
 
 {% if tiles is iterable and tiles|length %}
 <div class="{{ cl.cls('cl-tiles', c.root) }}">
     {% for tile in tiles %}
-        {% set width = tile.tile_width in widths|keys ? tile.tile_width : 'is-half' %}
+        {% set width = tile.tile_width|default('is-half') in widths|keys ? tile.tile_width : 'is-half' %}
         {% set show_image = tile.tile_image is not defined or tile.tile_image in [1, '1', true] %}
-        {% set media = show_image and tile.tile_image_file ? page.media[tile.tile_image_file] : null %}
-        {% set has_button = tile.button_text and tile.button_link %}
+        {% set img_key = tile.tile_image_file is defined and tile.tile_image_file is iterable ? ((tile.tile_image_file|first).name|default(tile.tile_image_file|keys|first|default(''))) : tile.tile_image_file|default('') %}
+        {% set media = show_image and img_key ? page.media[img_key] : null %}
+        {% set has_button = tile.button_text|default('') is not empty and tile.button_link|default('') is not empty %}
         {% set custom_type = tile.tile_type|default('content') != 'content' and tile_types[tile.tile_type] is defined %}
+        {% set has_topline = tile.badge|default('') is not empty or tile.eyebrow|default('') is not empty %}
+        {% set btn_style = tile.button_style|default('default') %}
+        {% set btn_base = 'cl-tiles__button' ~ (btn_style and btn_style != 'default' ? ' cl-tiles__button--' ~ btn_style : '') %}
+        {% set btn_extra = button_styles[btn_style] is defined ? button_styles[btn_style] : c.button %}
 
-        {% if tile.title or tile.content or media or has_button or custom_type %}
+        {% if has_topline or tile.title or tile.content or media or has_button or custom_type %}
         <div class="{{ cl.cls('cl-tiles__item cl-tiles__item--' ~ widths[width], ((width_classes[width] ?? '') ~ ' ' ~ c.item)|trim) }}">
-            <article class="{{ cl.cls('cl-tiles__card' ~ (tile.card_link ? ' cl-tiles__card--linked'), c.card) }}">
+            <article class="{{ cl.cls('cl-tiles__card' ~ (tile.card_link|default('') ? ' cl-tiles__card--linked'), c.card) }}">
+                {% if media and media_pos == 'top' %}
+                    {% set alt = tile.tile_image_alt is defined and tile.tile_image_alt is not null ? tile.tile_image_alt : tile.title|default('') %}
+                    <div class="{{ cl.cls('cl-tiles__media' ~ (tile.tile_image_fit|default('') == 'cover' ? ' cl-tiles__media--cover'), c.media) }}">
+                        {{ media.loading('lazy').html('', alt)|raw }}
+                    </div>
+                {% endif %}
+
+                {% if has_topline %}
+                    <div class="{{ cl.cls('cl-tiles__topline', c.topline) }}">
+                        {% if tile.badge|default('') is not empty %}<span class="{{ cl.cls('cl-tiles__badge', c.badge) }}">{{ tile.badge|e }}</span>{% endif %}
+                        {% if tile.eyebrow|default('') is not empty %}<span class="{{ cl.cls('cl-tiles__eyebrow', c.eyebrow) }}">{{ tile.eyebrow|e }}</span>{% endif %}
+                    </div>
+                {% endif %}
+
                 {% if tile.title %}
                     <h{{ h }} class="{{ cl.cls('cl-tiles__heading', c.heading) }}">
-                        {{- cl.icon(tile.tile_icon, null, 'cl-tiles__icon') -}}
-                        {%- if tile.card_link -%}
+                        {{- cl.icon(tile.tile_icon|default(null), null, 'cl-tiles__icon') -}}
+                        {%- if tile.card_link|default('') -%}
                             <a class="cl-tiles__card-link" href="{{ tile.card_link|e }}">{{ tile.title|e }}</a>
                         {%- else -%}
                             {{ tile.title|e }}
@@ -52,16 +76,16 @@
                     <div class="{{ cl.cls('cl-tiles__body', c.body) }}">{{ tile.content|markdown }}</div>
                 {% endif %}
 
-                {% if media %}
+                {% if media and media_pos == 'bottom' %}
                     {% set alt = tile.tile_image_alt is defined and tile.tile_image_alt is not null ? tile.tile_image_alt : tile.title|default('') %}
-                    <div class="{{ cl.cls('cl-tiles__media' ~ (tile.tile_image_fit == 'cover' ? ' cl-tiles__media--cover'), c.media) }}">
+                    <div class="{{ cl.cls('cl-tiles__media' ~ (tile.tile_image_fit|default('') == 'cover' ? ' cl-tiles__media--cover'), c.media) }}">
                         {{ media.loading('lazy').html('', alt)|raw }}
                     </div>
                 {% endif %}
 
                 {% if has_button %}
-                    <p class="cl-tiles__action">
-                        <a class="{{ cl.cls('cl-tiles__button', c.button) }}" href="{{ tile.button_link|e }}" data-tracking-info="tile-cta_{{ tile.button_text|e }}">{{ tile.button_text|e }}</a>
+                    <p class="{{ cl.cls('cl-tiles__action', c.action) }}">
+                        <a class="{{ cl.cls(btn_base, btn_extra) }}" href="{{ tile.button_link|e }}" data-tracking-info="tile-cta_{{ tile.button_text|e }}">{{ tile.button_text|e }}</a>
                     </p>
                 {% endif %}
             </article>

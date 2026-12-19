@@ -1,6 +1,6 @@
 id: theme/head-scripts
 name: Head and body-end scripts
-version: 1.0.0
+version: 1.0.1
 level: theme
 status: stable
 summary: Two trusted-HTML theme settings for vendor snippets (analytics, tag managers, chat widgets), rendered in the right place, with a per-page off switch.

@@ -10,15 +10,36 @@
     Slots for `classes`: root, item, caption.
 #}
 {% import 'patterns/_shared/macros.html.twig' as cl %}
-{% set c = { root: '', item: '', caption: '' }|merge(classes|default({})) %}
+{% set c = { root: '', item: '', caption: '' }|merge(classes is defined and classes is iterable ? classes : {}) %}
 
 {% if slot|default('embeds') == 'scripts' %}
-    {# Trusted: Grav's save-time XSS check limits <script> here to security.xss_whitelist users. #}
-    {% if page.header.page_scripts|default('') is not empty %}{{ page.header.page_scripts|raw }}{% endif %}
+    {# Trusted: Grav's save-time XSS check limits <script> here to security.xss_whitelist users.
+       Older Gantry page blueprints stored page_scripts as a list of maps or strings. #}
+    {% set raw_scripts = page.header.page_scripts|default('') %}
+    {% if raw_scripts is iterable %}
+        {% for item in raw_scripts %}
+            {% if item is iterable %}
+                {% set chunk = item.script|default(item.html|default(item.code|default(item.content|default(item.value|default(''))))) %}
+                {% set src_url = item.src|default(item.url|default(item.file|default(''))) %}
+                {% if chunk is not iterable and chunk|default('') is not empty %}
+                    {{ chunk|raw }}
+                {% elseif src_url is not iterable and src_url|default('') is not empty %}
+                    <script src="{{ src_url|e('html_attr') }}"></script>
+                {% endif %}
+            {% elseif item|default('') is not empty %}
+                {{ item|raw }}
+            {% endif %}
+        {% endfor %}
+    {% elseif raw_scripts is not empty %}
+        {{ raw_scripts|raw }}
+    {% endif %}
 {% else %}
-    {% set embeds = (embeds|default(page.header.embeds|default([])))|filter(e =>
-        (e.kind|default('iframe') == 'iframe' and e.src|default('') starts with 'https://') or
-        (e.kind|default('') == 'html' and e.html|default('') is not empty)) %}
+    {% set raw_embeds = embeds|default(page.header.embeds|default([])) %}
+    {% set embeds = (raw_embeds is iterable ? raw_embeds : [])|filter(e =>
+        e is iterable and (
+            (e.kind|default('iframe') == 'iframe' and e.src is defined and e.src is not iterable and e.src|default('') starts with 'https://') or
+            (e.kind|default('') == 'html' and e.html is defined and e.html is not iterable and e.html|default('') is not empty)
+        )) %}
     {% if embeds|length %}
     <div class="{{ cl.cls('cl-embeds', c.root) }}">
         {% for e in embeds %}
@@ -26,14 +47,15 @@
             {% set shape = { '16:9': '16x9', '4:3': '4x3', '1:1': '1x1', 'fixed': 'fixed' }[e.aspect|default('16:9')] ?? '16x9' %}
             <figure class="{{ cl.cls('cl-embeds__item cl-embeds__item--' ~ (e.kind|default('iframe')), c.item) }}">
                 {% if e.kind|default('iframe') == 'iframe' %}
+                    {% set frame_title = (e.title is defined and e.title is not iterable and e.title|default('') is not empty) ? e.title : 'Embedded content' %}
                     <div class="cl-embeds__frame cl-embeds__frame--{{ shape }}">
-                        <iframe src="{{ e.src|e }}" title="{{ e.title|default('Embedded content')|e }}"{% if shape == 'fixed' %} height="{{ (e.height|default(600))|int }}"{% endif %} loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                        <iframe src="{{ e.src|e }}" title="{{ frame_title|e }}"{% if shape == 'fixed' %} height="{{ (e.height|default(600))|int }}"{% endif %} loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
                     </div>
                 {% else %}
                     {# Trusted HTML: only security.xss_whitelist users can save script or iframe markup. #}
                     <div class="cl-embeds__html">{{ e.html|raw }}</div>
                 {% endif %}
-                {% if e.caption %}<figcaption class="{{ cl.cls('cl-embeds__caption', c.caption) }}">{{ e.caption|e }}</figcaption>{% endif %}
+                {% if e.caption is defined and e.caption is not iterable and e.caption %}<figcaption class="{{ cl.cls('cl-embeds__caption', c.caption) }}">{{ e.caption|e }}</figcaption>{% endif %}
             </figure>
         {% endfor %}
     </div>

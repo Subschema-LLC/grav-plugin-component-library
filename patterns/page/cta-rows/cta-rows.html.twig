@@ -12,14 +12,15 @@
 {% import 'patterns/_shared/macros.html.twig' as cl %}
 {% set rows = rows|default(page.header.info_cta_section|default([])) %}
 {% set h = heading_level|default(2) %}
-{% set c = { root: '', row: '', heading: '', body: '', button: '', media: '' }|merge(classes|default({})) %}
+{% set c = { root: '', row: '', heading: '', body: '', button: '', media: '' }|merge(classes is defined and classes is iterable ? classes : {}) %}
 
 {% if rows is iterable and rows|length %}
 <div class="{{ cl.cls('cl-cta-rows', c.root) }}">
     {% for row in rows %}
         {# Legacy pages carry a cta_section_image toggle; an explicit "off" still hides the image. #}
         {% set show_image = row.cta_section_image is not defined or row.cta_section_image in [1, '1', true] %}
-        {% set media = show_image and row.cta_section_image_file ? page.media[row.cta_section_image_file] : null %}
+        {% set img_key = row.cta_section_image_file is defined and row.cta_section_image_file is iterable ? ((row.cta_section_image_file|first).name|default(row.cta_section_image_file|keys|first|default(''))) : row.cta_section_image_file|default('') %}
+        {% set media = show_image and img_key ? page.media[img_key] : null %}
         {% set has_button = row.button_text and row.button_link %}
 
         {% if row.title or row.content or media or has_button %}

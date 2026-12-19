@@ -5,7 +5,10 @@
         {% include 'patterns/theme/schema-graph/schema-graph.html.twig' with {
             page_types: { contact: 'ContactPage', blog: 'CollectionPage' },   -- template => @type
             article_templates: ['item', 'blogpost'],                           -- templates that get a BlogPosting
-            main_entity: '#places'                                             -- optional: the page's main entity, by @id
+            main_entity: '#places',                                            -- optional: the page's main entity, by @id
+            org_overrides: { email: 'info@example.org' },                      -- optional: extra Organization fields
+            faq_items: page.header.faq,                                        -- optional: [{ question/title, answer/summary }]
+            extra_nodes: [product_node]                                        -- optional: extra @graph entities (e.g. Product)
         } %}
 
     Outputs one <script type="application/ld+json"> with a linked @graph:
@@ -36,7 +39,8 @@
 
 {# Primary image: schema override, preview image, then header image. #}
 {% set primary_image_url = null %}
-{% set img = schema_config.image|default('') %}
+{% set raw_img = schema_config.image|default('') %}
+{% set img = raw_img is iterable ? ((raw_img|first).name|default(raw_img|keys|first|default(''))) : raw_img %}
 {% if img is not empty %}
     {% if img starts with 'http://' or img starts with 'https://' %}
         {% set primary_image_url = img %}
@@ -46,10 +50,10 @@
     {% elseif img starts with '/' %}
         {% set primary_image_url = site_url ~ img %}
     {% endif %}
-{% elseif page.header.preview_image_selected|default('') is not empty %}
+{% elseif page.header.preview_image_selected|default('') is not empty and page.header.preview_image_selected is not iterable %}
     {% set preview = page.header.preview_image_selected %}
     {% set primary_image_url = preview starts with 'http' ? preview : url(preview, true) %}
-{% elseif page.header.header_image_file and page.media[page.header.header_image_file] %}
+{% elseif page.header.header_image_file and page.header.header_image_file is not iterable and page.media[page.header.header_image_file] %}
     {% set primary_image_url = url(page.media[page.header.header_image_file].url, true) %}
 {% endif %}
 
@@ -80,6 +84,9 @@
 {% if defaults.telephone %}{% set org_node = org_node|merge({ 'telephone': defaults.telephone }) %}{% endif %}
 {% set same_as = (grav.config.get('site.social')|default([]))|map(s => s.url|default(''))|filter(u => u is not empty) %}
 {% if same_as|length %}{% set org_node = org_node|merge({ 'sameAs': same_as|merge([]) }) %}{% endif %}
+{% if org_overrides is defined and org_overrides is iterable and org_overrides|length %}
+    {% set org_node = org_node|merge(org_overrides) %}
+{% endif %}
 {% set graph = graph|merge([org_node]) %}
 
 {# 2. WebSite #}
@@ -220,7 +227,43 @@
     {% set webpage = webpage|merge({ 'mainEntity': { '@id': main_entity starts with '#' ? page_url ~ main_entity : main_entity } }) %}
 {% endif %}
 
-{# 7. Custom JSON from the page #}
+{# 7. Extra nodes (e.g. Product, Service) and FAQPage when faq_items are provided #}
+{% if extra_nodes is defined and extra_nodes is iterable %}
+    {% for node in extra_nodes %}
+        {% if node is iterable and node['@type'] is defined %}
+            {% set graph = graph|merge([node]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+{% set raw_faqs = faq_items is defined and faq_items is iterable ? faq_items : [] %}
+{% if raw_faqs|length %}
+    {% set faq_entities = [] %}
+    {% for faq in raw_faqs %}
+        {% if faq is iterable %}
+            {% set q = (faq.question|default(faq.title|default('')))|striptags|trim %}
+            {% set a = (faq.answer|default(faq.summary|default('')))|markdown|striptags|trim %}
+            {% if q is not empty and a is not empty %}
+                {% set faq_entities = faq_entities|merge([{
+                    '@type': 'Question',
+                    'name': q,
+                    'acceptedAnswer': { '@type': 'Answer', 'text': a }
+                }]) %}
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+    {% if faq_entities|length %}
+        {% set graph = graph|merge([{
+            '@type': 'FAQPage',
+            '@id': page_url ~ '#faq',
+            'url': page_url,
+            'isPartOf': { '@id': page_url ~ '#webpage' },
+            'mainEntity': faq_entities
+        }]) %}
+    {% endif %}
+{% endif %}
+
+{# 8. Custom JSON from the page #}
 {% if schema_config.custom_json|default('') is not empty %}
     {% set custom = schema_config.custom_json|json_decode(true) %}
     {% if custom is iterable and custom|length %}

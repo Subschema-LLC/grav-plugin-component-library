@@ -43,7 +43,20 @@ form:
             is-one-third: One third
             is-half: One half
             is-two-thirds: Two thirds
+            is-three-quarters: Three quarters
             is-full: Full width
+        .eyebrow:
+          type: text
+          label: Eyebrow / Category Tag
+          help: Optional short label shown above the tile title.
+          validate:
+            max: 80
+        .badge:
+          type: text
+          label: Badge / Code
+          help: Optional status pill or short code (for example 01, CORE, NEW).
+          validate:
+            max: 40
         .title:
           type: text
           label: Title
@@ -102,3 +115,12 @@ form:
           type: text
           label: Button Link
           placeholder: /some-page
+        .button_style:
+          type: select
+          label: Button Style
+          default: default
+          options:
+            default: Default
+            solid: Solid / Primary Button
+            outline: Outlined Button
+            link: Text / Editorial Link

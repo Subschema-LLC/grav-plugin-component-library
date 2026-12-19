@@ -213,21 +213,22 @@ class Usage
                     continue;
                 }
                 $rel = substr($file->getPathname(), \strlen($dir) + 1);
+                $ownId = null;
                 if (strpos($rel, 'patterns/') === 0) {
                     // templates/patterns/<level>/<name>/<file>: the theme's own copy.
                     if (preg_match('#^patterns/((?:theme|page|page-type|system)/[a-z0-9-]+)/(.+)$#', $rel, $m) && isset($patterns[$m[1]])) {
+                        $ownId = $m[1];
                         $original = $patterns[$m[1]]['dir'] . '/' . $m[2];
                         $copies[$m[1]][] = [
                             'file' => 'templates/' . $rel,
                             'identical' => is_file($original) && md5_file($original) === md5_file($file->getPathname()),
                         ];
                     }
-                    continue;
                 }
                 $src = (string) file_get_contents($file->getPathname());
                 if (preg_match_all('#[\'"]patterns/((?:theme|page|page-type|system)/[a-z0-9-]+)/#', $src, $m)) {
                     foreach (array_unique($m[1]) as $id) {
-                        if (isset($patterns[$id])) {
+                        if ($id !== $ownId && isset($patterns[$id])) {
                             $rendered[$id][] = 'templates/' . $rel;
                         }
                     }

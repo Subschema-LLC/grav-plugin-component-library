@@ -8,11 +8,11 @@
     Slots for `classes`: root, primary, secondary.
 #}
 {% import 'patterns/_shared/macros.html.twig' as cl %}
-{% set c = { root: '', primary: '', secondary: '' }|merge(classes|default({})) %}
+{% set c = { root: '', primary: '', secondary: '' }|merge(classes is defined and classes is iterable ? classes : {}) %}
 {% set h = page.header %}
 {% set actions = [
-    { text: h.primary_cta_text|default(''), link: h.primary_cta_link|default(''), kind: 'primary' },
-    { text: h.secondary_cta_text|default(''), link: h.secondary_cta_link|default(''), kind: 'secondary' }
+    { text: h.primary_cta_text is defined and h.primary_cta_text is not iterable ? h.primary_cta_text|default('') : '', link: h.primary_cta_link is defined and h.primary_cta_link is not iterable ? h.primary_cta_link|default('') : '', kind: 'primary' },
+    { text: h.secondary_cta_text is defined and h.secondary_cta_text is not iterable ? h.secondary_cta_text|default('') : '', link: h.secondary_cta_link is defined and h.secondary_cta_link is not iterable ? h.secondary_cta_link|default('') : '', kind: 'secondary' }
 ]|filter(a => a.text is not empty and a.link is not empty) %}
 
 {% if actions|length %}
