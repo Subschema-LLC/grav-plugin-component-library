@@ -10,7 +10,7 @@
 #}
 {% import 'patterns/_shared/macros.html.twig' as cl %}
 {% import 'patterns/theme/site-logo/logo.macros.twig' as logo %}
-{% set c = { root: '', image: '', text: '' }|merge(classes|default({})) %}
+{% set c = { root: '', image: '', text: '' }|merge(classes is defined and classes is iterable ? classes : {}) %}
 {% set src = logo.src(false)|trim %}
 {% set width = theme_var('site_logo_width') %}
 <a class="{{ cl.cls('cl-site-logo', c.root) }}" href="{{ (home_url|default(base_url_relative ~ '/'))|e }}" rel="home">

@@ -1,7 +1,7 @@
 <!-- Generated from pattern.yaml by `bin/plugin component-library catalog`. Edit pattern.yaml, not this file. -->
 # Schema.org graph
 
-`theme/schema-graph` · v1.2.1 · stable · Grav 1.7, 2.0 (tested on 2.2.11, 1.7.53)
+`theme/schema-graph` · v1.3.0 · stable · Grav 1.7, 2.0 (tested on 2.2.11, 1.7.53)
 
 One linked JSON-LD @graph per page (Organization, WebSite, BreadcrumbList, the page, plus BlogPosting and Place when they apply), with site-wide defaults in the theme and a per-page Schema.org tab.
 
@@ -87,6 +87,7 @@ Scope: `theme`
 | The map page's WebPage pointed at its list of places (mainEntity) only while the list was built inside this partial; moving the list to the map template lost the link. | The main_entity parameter sets mainEntity by @id ('#places' is relative to the page URL). | community-guide theme, moving onto this library |
 | The Organization logo URL broke when the logo storage moved. | Reads theme/site-logo's field, with the legacy picker as fallback. |  |
 | An author override and the author registry disagreed on precedence. | schema.author_name, then the registry entry for page.header.author, then site.author.name. |  |
+| Pages with FAQ accordions, Product/Offer entities or extra Organization metadata had to copy and fork the entire schema-graph template just to add nodes to @graph. | Optional org_overrides, faq_items (builds a linked FAQPage with Question/Answer entities) and extra_nodes parameters merge into the single @graph without forking the template. | product and contact pages with FAQ accordions and Product offers |
 
 ## Verify
 

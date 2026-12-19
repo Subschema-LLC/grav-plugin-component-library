@@ -1,7 +1,7 @@
 <!-- Generated from pattern.yaml by `bin/plugin component-library catalog`. Edit pattern.yaml, not this file. -->
 # Embeds and page scripts
 
-`page/embed-block` · v1.0.0 · stable · Grav 1.7, 2.0 (tested on 2.2.11, 1.7.53)
+`page/embed-block` · v1.0.1 · stable · Grav 1.7, 2.0 (tested on 2.2.11, 1.7.53)
 
 Structured fields for third-party embeds (an iframe by URL with a required title and a shape, or a trusted HTML snippet) and page-only scripts, so embed code and Twig stay out of page content.
 
@@ -51,6 +51,7 @@ Scope: `page.header`
 ## Older keys
 
 - `rezdyembed (and other per-provider "paste the iframe" fields)`: Not read. Copy the iframe's src into an embed of kind iframe and give it a title.
+- `page_scripts (as a list of items or strings)`: Read when page_scripts is an array or list (for example [{ script: '...' }] from Gantry's default page blueprint), rendering each non-empty script or src entry without throwing an "Array to string conversion" error.
 
 ## Markup classes
 
@@ -66,6 +67,7 @@ Extra classes can be passed for these slots: `root`, `item`, `caption`.
 | Editors pasted whole iframe tags from providers, which Grav's save-time XSS check rejects for anyone but super admins, and which usually lacked a title (an unnamed frame for screen readers) and lazy loading. | Kind "Embed by URL" stores only an https URL; the template builds the iframe with a required title, loading="lazy" and a referrer policy. Any editor can use it. | Gantry tour pages (booking-calendar iframe field) |
 | Embedded videos and calendars had fixed pixel sizes and overflowed on phones. | Shape classes using aspect-ratio, or a fixed height for calendars and forms. No style attributes, so a strict CSP stays possible. |  |
 | Page-specific scripts were pasted into the content, mixing code with prose. | page_scripts, printed before &lt;/body&gt; through slot 'scripts'. | Gantry default page blueprint (page_scripts) |
+| Pages migrated from Gantry's default page blueprint stored page_scripts as a YAML list (or array of { script: ... } items), so printing {{ page.header.page_scripts\|raw }} threw a Twig RuntimeError ("Array to string conversion"). | Check whether page_scripts is iterable and render each non-empty string or script/html/src item safely. | Gantry default page blueprint migration (contact page) |
 
 ## Verify
 

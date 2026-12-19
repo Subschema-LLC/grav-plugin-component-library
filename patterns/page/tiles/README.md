@@ -1,7 +1,7 @@
 <!-- Generated from pattern.yaml by `bin/plugin component-library catalog`. Edit pattern.yaml, not this file. -->
 # Tiles (card grid)
 
-`page/tiles` · v1.1.1 · stable · Grav 1.7, 2.0 (tested on 2.2.11, 1.7.53)
+`page/tiles` · v1.2.0 · stable · Grav 1.7, 2.0 (tested on 2.2.11, 1.7.53)
 
 An editor-managed grid of cards with widths, icons, markdown text, images, an optional whole-card link and a button, plus a hook for tile types that other templates render.
 
@@ -47,7 +47,7 @@ Scope: `page.header`
 
 | Key | Type | Notes |
 |---|---|---|
-| `tiles` | list | `tile_type` content, or a type the theme maps in tile_types; `tile_width` is-one-quarter \| is-one-third \| is-half \| is-two-thirds \| is-full; `title` string; `tile_icon` icon class (Admin2 saves fa-name or fa-brands fa-name); `content` markdown; `tile_image` bool (default on): show the image; `tile_image_file` page media filename; `tile_image_alt` string (empty = decorative); `tile_image_fit` natural \| cover; `card_link` path or URL; `button_text` string; `button_link` path or URL |
+| `tiles` | list | `tile_type` content, or a type the theme maps in tile_types; `tile_width` is-one-quarter \| is-one-third \| is-half \| is-two-thirds \| is-three-quarters \| is-full; `eyebrow` string; `badge` string; `title` string; `tile_icon` icon class (Admin2 saves fa-name or fa-brands fa-name); `content` markdown; `tile_image` bool (default on): show the image; `tile_image_file` page media filename; `tile_image_alt` string (empty = decorative); `tile_image_fit` natural \| cover; `card_link` path or URL; `button_text` string; `button_link` path or URL; `button_style` default \| solid \| outline \| link |
 
 ## Older keys
 
@@ -55,9 +55,9 @@ Scope: `page.header`
 
 ## Markup classes
 
-`cl-tiles` `cl-tiles__item` `cl-tiles__item--quarter` `cl-tiles__item--third` `cl-tiles__item--half` `cl-tiles__item--two-thirds` `cl-tiles__item--full` `cl-tiles__card` `cl-tiles__card--linked` `cl-tiles__heading` `cl-tiles__icon` `cl-tiles__card-link` `cl-tiles__body` `cl-tiles__media` `cl-tiles__media--cover` `cl-tiles__action` `cl-tiles__button`
+`cl-tiles` `cl-tiles__item` `cl-tiles__item--quarter` `cl-tiles__item--third` `cl-tiles__item--half` `cl-tiles__item--two-thirds` `cl-tiles__item--three-quarters` `cl-tiles__item--full` `cl-tiles__card` `cl-tiles__card--linked` `cl-tiles__topline` `cl-tiles__badge` `cl-tiles__eyebrow` `cl-tiles__heading` `cl-tiles__icon` `cl-tiles__card-link` `cl-tiles__body` `cl-tiles__media` `cl-tiles__media--cover` `cl-tiles__action` `cl-tiles__button`
 
-Extra classes can be passed for these slots: `root`, `item`, `card`, `heading`, `body`, `media`, `button`.
+Extra classes can be passed for these slots: `root`, `item`, `card`, `topline`, `badge`, `eyebrow`, `heading`, `body`, `media`, `action`, `button`.
 
 ## Problems this solves
 
@@ -70,6 +70,7 @@ Extra classes can be passed for these slots: `root`, `item`, `card`, `heading`, 
 | A plugin-rendered tile (weather) was special-cased inside the tile template. | tile_types maps a type to a template, so the tile partial knows nothing about plugins. | community-guide theme, weather tile |
 | Admin2's icon picker saves solid icons as a bare fa-name, which renders nothing without a family class. | cl.icon adds the configured family class (default fa-solid). | Admin2 migration |
 | Missing media, decorative-image alt text and alt-as-tooltip issues (same as page/cta-rows). | Same guards as page/cta-rows. |  |
+| Product and contact page cards needed an optional eyebrow tag, status badge, per-tile button style (solid, outline, link) and top-positioned media, forcing themes to duplicate the blueprint fields and fork the template. | Built-in eyebrow, badge and button_style fields, button_styles class mapping, is-three-quarters width and media_position parameter. | product and contact page card grids |
 
 ## Verify
 

@@ -2,12 +2,15 @@
 title: Tiles example
 tiles:
   - title: River access
+    eyebrow: Public Landings
+    badge: '01'
     tile_width: is-one-third
     tile_icon: fa-water
     content: Three public landings with parking.
     card_link: /explore/river-access
     button_text: Directions
     button_link: /explore/river-access#directions
+    button_style: solid
   - title: Campground
     tile_width: is-one-third
     tile_icon: fa-brands fa-pagelines

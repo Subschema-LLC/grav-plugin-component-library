@@ -1,6 +1,6 @@
 id: page/embed-block
 name: Embeds and page scripts
-version: 1.0.0
+version: 1.0.1
 level: page
 status: stable
 summary: Structured fields for third-party embeds (an iframe by URL with a required title and a shape, or a trusted HTML snippet) and page-only scripts, so embed code and Twig stay out of page content.
@@ -31,6 +31,8 @@ data:
 legacy_keys:
   - key: rezdyembed (and other per-provider "paste the iframe" fields)
     handling: Not read. Copy the iframe's src into an embed of kind iframe and give it a title.
+  - key: page_scripts (as a list of items or strings)
+    handling: Read when page_scripts is an array or list (for example [{ script: '...' }] from Gantry's default page blueprint), rendering each non-empty script or src entry without throwing an "Array to string conversion" error.
 files:
   blueprint: blueprint.yaml
   template: embed-block.html.twig
@@ -62,6 +64,9 @@ solves:
   - problem: Page-specific scripts were pasted into the content, mixing code with prose.
     fix: page_scripts, printed before </body> through slot 'scripts'.
     seen_in: Gantry default page blueprint (page_scripts)
+  - problem: Pages migrated from Gantry's default page blueprint stored page_scripts as a YAML list (or array of { script: ... } items), so printing {{ page.header.page_scripts|raw }} threw a Twig RuntimeError ("Array to string conversion").
+    fix: Check whether page_scripts is iterable and render each non-empty string or script/html/src item safely.
+    seen_in: Gantry default page blueprint migration (contact page)
 verify:
   - An embed of kind iframe without an https src is skipped.
   - Every rendered iframe has a non-empty title and loading="lazy".

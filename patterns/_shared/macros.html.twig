@@ -16,7 +16,8 @@
     icon_base_class, else "fa-solid") is added when the value has none.
 #}
 {% macro icon_class(value, base) -%}
-    {%- set v = value|default('')|trim -%}
+    {%- set raw = value is iterable ? '' : value|default('') -%}
+    {%- set v = raw|trim -%}
     {%- if v is not empty -%}
         {%- if v matches '/(^|\\s)(fa|fas|far|fab|fa-solid|fa-regular|fa-brands|fa-light|fa-thin|fa-duotone|fa-sharp)(\\s|$)/' -%}
             {{- v|e -}}
@@ -61,5 +62,7 @@
 
 {# cls(base, extra): base class plus any extra classes a theme passed in. #}
 {% macro cls(base, extra) -%}
-    {{- base|e }}{% if extra %} {{ extra|e }}{% endif -%}
+    {%- set b = base is iterable ? base|join(' ') : base|default('') -%}
+    {%- set x = extra is iterable ? extra|join(' ') : extra|default('') -%}
+    {{- b|e }}{% if x %} {{ x|e }}{% endif -%}
 {%- endmacro %}

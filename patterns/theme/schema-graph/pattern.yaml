@@ -1,6 +1,6 @@
 id: theme/schema-graph
 name: Schema.org graph
-version: 1.2.1
+version: 1.3.0
 level: theme
 touches: [page]
 status: stable
@@ -107,6 +107,9 @@ solves:
     fix: Reads theme/site-logo's field, with the legacy picker as fallback.
   - problem: An author override and the author registry disagreed on precedence.
     fix: schema.author_name, then the registry entry for page.header.author, then site.author.name.
+  - problem: Pages with FAQ accordions, Product/Offer entities or extra Organization metadata had to copy and fork the entire schema-graph template just to add nodes to @graph.
+    fix: Optional org_overrides, faq_items (builds a linked FAQPage with Question/Answer entities) and extra_nodes parameters merge into the single @graph without forking the template.
+    seen_in: product and contact pages with FAQ accordions and Product offers
 verify:
   - Exactly one application/ld+json script with an @graph is in <head>.
   - Paste the page into the Schema Markup Validator (validator.schema.org) with no errors.

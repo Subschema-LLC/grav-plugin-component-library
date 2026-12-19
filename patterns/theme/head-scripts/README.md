@@ -1,7 +1,7 @@
 <!-- Generated from pattern.yaml by `bin/plugin component-library catalog`. Edit pattern.yaml, not this file. -->
 # Head and body-end scripts
 
-`theme/head-scripts` · v1.0.0 · stable · Grav 1.7, 2.0 (tested on 2.2.11, 1.7.53)
+`theme/head-scripts` · v1.0.1 · stable · Grav 1.7, 2.0 (tested on 2.2.11, 1.7.53)
 
 Two trusted-HTML theme settings for vendor snippets (analytics, tag managers, chat widgets), rendered in the right place, with a per-page off switch.
 

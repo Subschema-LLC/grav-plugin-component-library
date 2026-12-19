@@ -696,7 +696,7 @@
         {
             "id": "page/embed-block",
             "name": "Embeds and page scripts",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "level": "page",
             "touches": [],
             "status": "stable",
@@ -747,6 +747,10 @@
                 {
                     "key": "rezdyembed (and other per-provider \"paste the iframe\" fields)",
                     "handling": "Not read. Copy the iframe's src into an embed of kind iframe and give it a title."
+                },
+                {
+                    "key": "page_scripts (as a list of items or strings)",
+                    "handling": "Read when page_scripts is an array or list (for example [{ script: '...' }] from Gantry's default page blueprint), rendering each non-empty script or src entry without throwing an \"Array to string conversion\" error."
                 }
             ],
             "import": {
@@ -797,6 +801,11 @@
                     "problem": "Page-specific scripts were pasted into the content, mixing code with prose.",
                     "fix": "page_scripts, printed before </body> through slot 'scripts'.",
                     "seen_in": "Gantry default page blueprint (page_scripts)"
+                },
+                {
+                    "problem": "Pages migrated from Gantry's default page blueprint stored page_scripts as a YAML list (or array of { script: ... } items), so printing {{ page.header.page_scripts|raw }} threw a Twig RuntimeError (\"Array to string conversion\").",
+                    "fix": "Check whether page_scripts is iterable and render each non-empty string or script/html/src item safely.",
+                    "seen_in": "Gantry default page blueprint migration (contact page)"
                 }
             ],
             "verify": [
@@ -1464,7 +1473,7 @@
         {
             "id": "page/tiles",
             "name": "Tiles (card grid)",
-            "version": "1.1.1",
+            "version": "1.2.0",
             "level": "page",
             "touches": [],
             "status": "stable",
@@ -1499,7 +1508,9 @@
                         "type": "list",
                         "item": {
                             "tile_type": "content, or a type the theme maps in tile_types",
-                            "tile_width": "is-one-quarter | is-one-third | is-half | is-two-thirds | is-full",
+                            "tile_width": "is-one-quarter | is-one-third | is-half | is-two-thirds | is-three-quarters | is-full",
+                            "eyebrow": "string",
+                            "badge": "string",
                             "title": "string",
                             "tile_icon": "icon class (Admin2 saves fa-name or fa-brands fa-name)",
                             "content": "markdown",
@@ -1509,7 +1520,8 @@
                             "tile_image_fit": "natural | cover",
                             "card_link": "path or URL",
                             "button_text": "string",
-                            "button_link": "path or URL"
+                            "button_link": "path or URL",
+                            "button_style": "default | solid | outline | link"
                         }
                     }
                 }
@@ -1537,9 +1549,13 @@
                     "cl-tiles__item--third",
                     "cl-tiles__item--half",
                     "cl-tiles__item--two-thirds",
+                    "cl-tiles__item--three-quarters",
                     "cl-tiles__item--full",
                     "cl-tiles__card",
                     "cl-tiles__card--linked",
+                    "cl-tiles__topline",
+                    "cl-tiles__badge",
+                    "cl-tiles__eyebrow",
                     "cl-tiles__heading",
                     "cl-tiles__icon",
                     "cl-tiles__card-link",
@@ -1553,9 +1569,13 @@
                     "root",
                     "item",
                     "card",
+                    "topline",
+                    "badge",
+                    "eyebrow",
                     "heading",
                     "body",
                     "media",
+                    "action",
                     "button"
                 ]
             },
@@ -1592,6 +1612,11 @@
                 {
                     "problem": "Missing media, decorative-image alt text and alt-as-tooltip issues (same as page/cta-rows).",
                     "fix": "Same guards as page/cta-rows."
+                },
+                {
+                    "problem": "Product and contact page cards needed an optional eyebrow tag, status badge, per-tile button style (solid, outline, link) and top-positioned media, forcing themes to duplicate the blueprint fields and fork the template.",
+                    "fix": "Built-in eyebrow, badge and button_style fields, button_styles class mapping, is-three-quarters width and media_position parameter.",
+                    "seen_in": "product and contact page card grids"
                 }
             ],
             "verify": [
@@ -1962,7 +1987,7 @@
         {
             "id": "system/template-hygiene",
             "name": "Twig template hygiene for Grav 2",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "level": "system",
             "touches": [
                 "theme",
@@ -2048,6 +2073,11 @@
                     "problem": "Adding current_page ('is-active is-selected') to a Bulma .navbar-item.has-dropdown wrapper kept that section's flyout menu permanently open on the section page and all its child pages, so the dropdown could not be closed.",
                     "fix": "Put is-selected on .navbar-item.has-dropdown and is-active on the inner .navbar-link. (lint rule dropdown-always-open)",
                     "seen_in": "Bulma theme navigation partial"
+                },
+                {
+                    "problem": "Inline <svg viewBox=\"0 0 24 24\"> icons without width and height HTML attributes expanded to 100% of the column width as giant black shapes whenever a cached or delayed stylesheet had not yet applied icon dimensions.",
+                    "fix": "Put explicit fallback width and height attributes on inline <svg> icons. (lint rule unsized-svg)",
+                    "seen_in": "contact and product page templates when stylesheets were cached without asset timestamps"
                 }
             ],
             "verify": [
@@ -2503,7 +2533,7 @@
         {
             "id": "theme/head-scripts",
             "name": "Head and body-end scripts",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "level": "theme",
             "touches": [],
             "status": "stable",
@@ -2719,7 +2749,7 @@
         {
             "id": "theme/schema-graph",
             "name": "Schema.org graph",
-            "version": "1.2.1",
+            "version": "1.3.0",
             "level": "theme",
             "touches": [
                 "page"
@@ -2865,6 +2895,11 @@
                 {
                     "problem": "An author override and the author registry disagreed on precedence.",
                     "fix": "schema.author_name, then the registry entry for page.header.author, then site.author.name."
+                },
+                {
+                    "problem": "Pages with FAQ accordions, Product/Offer entities or extra Organization metadata had to copy and fork the entire schema-graph template just to add nodes to @graph.",
+                    "fix": "Optional org_overrides, faq_items (builds a linked FAQPage with Question/Answer entities) and extra_nodes parameters merge into the single @graph without forking the template.",
+                    "seen_in": "product and contact pages with FAQ accordions and Product offers"
                 }
             ],
             "verify": [
