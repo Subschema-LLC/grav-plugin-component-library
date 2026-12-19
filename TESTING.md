@@ -51,9 +51,10 @@ served panel and report scripts, the MCP tool manifest, detection of a theme's
 own copy of a pattern template, and the settings that turn each feature off.
 It needs the API, Login and Form
 plugins, an account with API access and an API key.
-`tests/setup-grav.sh <dir> 2.2.11 --api` sets all of that up and leaves the
+`tests/setup-grav.sh <dir> 2.x --api` sets all of that up (resolving the latest
+Grav 2.x and API/Login/Form plugin releases) and leaves the
 key in `<dir>/cl-api-key.txt`, which `tests/run.sh` picks up; CI does the same
-on Grav 2.2.11. Against another install:
+on the latest Grav 2.x. Against another install:
 
 ```bash
 CL_API_KEY=grav_... python3 tests/api-check.py http://127.0.0.1:8765

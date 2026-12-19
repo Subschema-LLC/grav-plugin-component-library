@@ -185,7 +185,6 @@ class ValidateCommand extends ConsoleCommand
     private function checkBlueprint(string $file, array $data, string $id): array
     {
         $name = basename($file);
-        $tmp = null;
 
         // Every field a fragment contributes says which pattern it came from, so
         // Admin2 can label it and the usage report can find it after Grav merges
@@ -200,16 +199,14 @@ class ValidateCommand extends ConsoleCommand
         }
 
         if (isset($data['extends@'])) {
-            $bp = new Blueprint($file);
+            $bp = new Blueprint("plugin://component-library/patterns/{$id}/{$name}");
             $bp->setContext('blueprints://pages');
         } else {
-            $tmp = sys_get_temp_dir() . '/cl-probe-' . md5($file) . '.yaml';
             $type = $id . '/' . preg_replace('/\.yaml$/', '', $name);
-            file_put_contents($tmp, Yaml::dump(['form' => ['fields' => ['probe' => [
+            $bp = new Blueprint(null, ['form' => ['fields' => ['probe' => [
                 'type' => 'section',
                 'import@' => ['type' => $type, 'context' => 'plugin://component-library/patterns'],
-            ]]]]));
-            $bp = new Blueprint($tmp);
+            ]]]], true);
         }
 
         try {
@@ -218,10 +215,6 @@ class ValidateCommand extends ConsoleCommand
         } catch (\Throwable $e) {
             $this->fail("{$name} does not resolve: " . $e->getMessage());
             return [];
-        } finally {
-            if ($tmp) {
-                @unlink($tmp);
-            }
         }
 
         $names = [];

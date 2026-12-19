@@ -5,6 +5,8 @@ on:
     branches: [main, development]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
 
 permissions:
   contents: read
@@ -22,9 +24,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - grav: '2.2.11'
-            setup: '--api'   # also runs the Admin2 API checks
-          - grav: '1.7.53'
+          - grav: '2.x'
+            setup: '--api'   # also runs the Admin2 API checks against latest Grav 2 + plugins
+          - grav: '1.7.x'
             setup: ''
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

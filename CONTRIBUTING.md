@@ -40,8 +40,8 @@ git clone https://github.com/<you>/grav-plugin-component-library   # your fork
 cd grav-plugin-component-library
 
 # Throwaway Grav installs next to the repo, the same way CI makes them.
-tests/setup-grav.sh ../grav-2 2.2.11 --api   # Grav 2, with the Admin2 API checks
-tests/setup-grav.sh ../grav-17 1.7.53        # Grav 1.7
+tests/setup-grav.sh ../grav-2 2.x --api      # Latest Grav 2, with the Admin2 API checks
+tests/setup-grav.sh ../grav-17 1.7.x         # Latest Grav 1.7
 ```
 
 Run everything:
